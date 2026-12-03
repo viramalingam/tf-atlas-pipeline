@@ -25,6 +25,13 @@ The portal also publishes the region set as the model's 1,000 bp windows themsel
 `finemo` reads NarrowPeak and centres on `peak_start + peak_summit`. A file with fewer than ten columns is
 rewritten with the summit at the midpoint, which reproduces the identical windows, so either form can be given.
 
+**The portal's pattern names are mapped back.** Its `sequence motifs` h5 names every pattern after the
+experiment it came from, so without this a report row and every figure path read
+`pos_patterns.ENCSR000DZF_ChIP_MAX_GM12878_ENCSR419HPN_counts_pattern_0`. `motif_names.py` writes the two-column
+map that `finemo`'s `-N` takes, and both `call-hits` and `report` get it, so the output says
+`pos_patterns.pattern_0` -- the name the release's own hit files carry, which also makes `motif_name` directly
+comparable with them.
+
 Checked on ENCSR828TVO, both heads and five lambdas: the mean-fold contribution h5 inside the portal's tar is
 bit-identical to the copy on Oak, and the run from `s3://encode-public` produces `hits.tsv` files that are
 byte-identical to the run from local paths.

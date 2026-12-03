@@ -13,7 +13,7 @@ task run_motif_hit_calling {
 		Float? cwm_threshold
 		Int? extract_regions_window
 		Int? report_window
-		String? gpuType
+		String gpuType
 		String? sqrt_transform
 	}
 	command {
@@ -45,8 +45,7 @@ task run_motif_hit_calling {
 		bootDiskSizeGb: 50
 		disks: "local-disk 100 HDD"
 		gpuCount: 1
-		gpuType: "nvidia-tesla-" + gpuType
-		zones: "us-west4-a us-west4-b us-west4-c"
+		gpuType: gpuType
 		nvidiaDriverVersion: "535.161.08"
 		runtime_minutes: 360
 		maxRetries: 1
@@ -66,7 +65,7 @@ workflow motif_hit_calling {
 		Float? cwm_threshold=0.3
 		Int? extract_regions_window=1000
 		Int? report_window=400
-		String? gpuType="p4"
+		String gpuType="nvidia-tesla-t4"
 		String? sqrt_transform="False"
 	}
 	call run_motif_hit_calling {

@@ -111,6 +111,17 @@ do
     shap_h5=$( resolve "$shap_src" "*${head}*fold_mean*.h5" )
     echo $( timestamp ): "head" $head "modisco" $modisco_h5 "contributions" $shap_h5 | tee -a $logfile
 
+    # the portal's h5 names every pattern after its experiment, which makes a report unreadable and a hit table
+    # incomparable with the release's own; map them back to the plain TF-MoDISco names
+    names_tsv=${regions_dir}/motif_names.tsv
+    ${PYTHON:-python} $( dirname $0 )/motif_names.py ${modisco_h5} > $names_tsv
+    if [ -s "$names_tsv" ]; then
+        names_opt="-N $names_tsv"
+        echo $( timestamp ): "renaming" $( wc -l < $names_tsv ) "patterns to the plain form" | tee -a $logfile
+    else
+        names_opt=""
+    fi
+
     peaks_file=$( resolve "$peaks" '*.bed*' )
 
     zcat -f ${peaks_file} > ${regions_dir}/peaks_raw.bed
@@ -149,14 +160,14 @@ do
         cp ${regions_dir}/regions_bw.npz ${hits_dir}/regions_bw.npz
 
         if [ "$sqrt_transform" == "True" ]; then
-            finemo call-hits -l ${lambda} -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed ${chrom_opt} -o ${hits_dir} -t ${cwm_threshold} --compile --sqrt-transform
-            echo $( timestamp ): "finemo call-hits -l" ${lambda} "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed ${chrom_opt} "-o" ${hits_dir} -t ${cwm_threshold} "--compile" "--sqrt-transform" | tee -a $logfile
+            finemo call-hits -l ${lambda} -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed ${chrom_opt} ${names_opt} -o ${hits_dir} -t ${cwm_threshold} --compile --sqrt-transform
+            echo $( timestamp ): "finemo call-hits -l" ${lambda} "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed ${chrom_opt} ${names_opt} "-o" ${hits_dir} -t ${cwm_threshold} "--compile" "--sqrt-transform" | tee -a $logfile
         else
-            finemo call-hits -l ${lambda} -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed ${chrom_opt} -o ${hits_dir} -t ${cwm_threshold} --compile
-            echo $( timestamp ): "finemo call-hits -l" ${lambda} "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed ${chrom_opt} "-o" ${hits_dir} -t ${cwm_threshold} "--compile" | tee -a $logfile
+            finemo call-hits -l ${lambda} -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed ${chrom_opt} ${names_opt} -o ${hits_dir} -t ${cwm_threshold} --compile
+            echo $( timestamp ): "finemo call-hits -l" ${lambda} "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed ${chrom_opt} ${names_opt} "-o" ${hits_dir} -t ${cwm_threshold} "--compile" | tee -a $logfile
         fi
-        finemo report -H ${hits_dir}/hits.tsv -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed -o ${hits_dir}/ -t ${cwm_threshold} -W ${report_window}
-        echo $( timestamp ): "finemo report -H" ${hits_dir}/hits.tsv "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed "-o" ${hits_dir}/ -t ${cwm_threshold} "-W" ${report_window} | tee -a $logfile
+        finemo report -H ${hits_dir}/hits.tsv -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed ${names_opt} -o ${hits_dir}/ -t ${cwm_threshold} -W ${report_window}
+        echo $( timestamp ): "finemo report -H" ${hits_dir}/hits.tsv "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed ${names_opt} "-o" ${hits_dir}/ -t ${cwm_threshold} "-W" ${report_window} | tee -a $logfile
 
         cp $logfile ${hits_dir}/
         echo ${hits_dir} >> $hits_dirs
