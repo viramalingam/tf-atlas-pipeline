@@ -2,11 +2,11 @@ version 1.0
 task run_motif_hit_calling {
 	input {
 		String experiment
-		File counts_modisco_h5
-		File profile_modisco_h5
-		File peaks
-		File counts_shap_h5
-		File profile_shap_h5
+		String counts_modisco_h5
+		String profile_modisco_h5
+		String peaks
+		String counts_shap_h5
+		String profile_shap_h5
 		File chroms_txt
 		String? lambdas
 		String? heads
@@ -43,7 +43,7 @@ task run_motif_hit_calling {
 		memory: "16 GB"
 		cpu: 4
 		bootDiskSizeGb: 50
-		disks: "local-disk 50 HDD"
+		disks: "local-disk 100 HDD"
 		gpuCount: 1
 		gpuType: "nvidia-tesla-" + gpuType
 		zones: "us-west4-a us-west4-b us-west4-c"
@@ -55,11 +55,11 @@ task run_motif_hit_calling {
 workflow motif_hit_calling {
 	input {
 		String experiment
-		File counts_modisco_h5
-		File profile_modisco_h5
-		File peaks
-		File counts_shap_h5
-		File profile_shap_h5
+		String counts_modisco_h5
+		String profile_modisco_h5
+		String peaks
+		String counts_shap_h5
+		String profile_shap_h5
 		File chroms_txt
 		String? lambdas="0.5,0.6,0.7,0.8,0.9"
 		String? heads="counts,profile"
