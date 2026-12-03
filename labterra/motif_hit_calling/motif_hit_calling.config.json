@@ -1,0 +1,28 @@
+{
+  "namespace": "lab-terra",
+  "name": "motif_hit_calling",
+  "rootEntityType": "released_experiment",
+  "methodRepoMethod": {
+    "sourceRepo": "dockstore",
+    "methodPath": "github.com/viramalingam/tf-atlas-pipeline/motif_hit_calling",
+    "methodVersion": "main"
+  },
+  "inputs": {
+    "motif_hit_calling.experiment": "this.released_experiment_id",
+    "motif_hit_calling.counts_modisco_h5": "this.counts_modisco_h5",
+    "motif_hit_calling.profile_modisco_h5": "this.profile_modisco_h5",
+    "motif_hit_calling.counts_shap_h5": "this.counts_shap_h5",
+    "motif_hit_calling.profile_shap_h5": "this.profile_shap_h5",
+    "motif_hit_calling.peaks": "this.peaks",
+    "motif_hit_calling.chroms_txt": "this.chroms_txt",
+    "motif_hit_calling.lambdas": "\"0.5,0.6,0.7,0.8,0.9\"",
+    "motif_hit_calling.heads": "\"counts,profile\"",
+    "motif_hit_calling.cwm_threshold": "0.3",
+    "motif_hit_calling.extract_regions_window": "1000",
+    "motif_hit_calling.report_window": "400",
+    "motif_hit_calling.sqrt_transform": "\"False\""
+  },
+  "outputs": {
+    "motif_hit_calling.motif_hits_tar": "this.motif_hits_tar-labterra"
+  }
+}
