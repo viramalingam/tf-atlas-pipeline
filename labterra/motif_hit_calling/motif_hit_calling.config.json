@@ -14,7 +14,7 @@
     "motif_hit_calling.counts_shap_h5": "this.counts_shap_h5",
     "motif_hit_calling.profile_shap_h5": "this.profile_shap_h5",
     "motif_hit_calling.peaks": "this.peaks",
-    "motif_hit_calling.chroms_txt": "this.chroms_txt",
+    "motif_hit_calling.chroms_txt": "\"NONE\"",
     "motif_hit_calling.lambdas": "\"0.5,0.6,0.7,0.8,0.9\"",
     "motif_hit_calling.heads": "\"counts,profile\"",
     "motif_hit_calling.cwm_threshold": "0.3",

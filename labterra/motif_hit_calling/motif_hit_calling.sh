@@ -83,7 +83,13 @@ function resolve {
     esac
 }
 
-chroms_txt=$( resolve "$chroms_txt" '*' )
+# -C is deprecated in this Fi-NeMo and defaults to None, so an unset chromosome order is simply left out: the
+# step then needs no file at all beyond the inputs it fetches itself.
+if [ -z "$chroms_txt" ] || [ "$chroms_txt" == "NONE" ]; then
+    chrom_opt=""
+else
+    chrom_opt="-C $( resolve "$chroms_txt" '*' )"
+fi
 
 for head in $( echo $heads | tr ',' ' ' )
 do
@@ -143,11 +149,11 @@ do
         cp ${regions_dir}/regions_bw.npz ${hits_dir}/regions_bw.npz
 
         if [ "$sqrt_transform" == "True" ]; then
-            finemo call-hits -l ${lambda} -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed -C ${chroms_txt} -o ${hits_dir} -t ${cwm_threshold} --compile --sqrt-transform
-            echo $( timestamp ): "finemo call-hits -l" ${lambda} "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed "-C" ${chroms_txt} "-o" ${hits_dir} -t ${cwm_threshold} "--compile" "--sqrt-transform" | tee -a $logfile
+            finemo call-hits -l ${lambda} -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed ${chrom_opt} -o ${hits_dir} -t ${cwm_threshold} --compile --sqrt-transform
+            echo $( timestamp ): "finemo call-hits -l" ${lambda} "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed ${chrom_opt} "-o" ${hits_dir} -t ${cwm_threshold} "--compile" "--sqrt-transform" | tee -a $logfile
         else
-            finemo call-hits -l ${lambda} -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed -C ${chroms_txt} -o ${hits_dir} -t ${cwm_threshold} --compile
-            echo $( timestamp ): "finemo call-hits -l" ${lambda} "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed "-C" ${chroms_txt} "-o" ${hits_dir} -t ${cwm_threshold} "--compile" | tee -a $logfile
+            finemo call-hits -l ${lambda} -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed ${chrom_opt} -o ${hits_dir} -t ${cwm_threshold} --compile
+            echo $( timestamp ): "finemo call-hits -l" ${lambda} "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed ${chrom_opt} "-o" ${hits_dir} -t ${cwm_threshold} "--compile" | tee -a $logfile
         fi
         finemo report -H ${hits_dir}/hits.tsv -r ${hits_dir}/regions_bw.npz -m ${modisco_h5} -p ${hits_dir}/peaks.bed -o ${hits_dir}/ -t ${cwm_threshold} -W ${report_window}
         echo $( timestamp ): "finemo report -H" ${hits_dir}/hits.tsv "-r" ${hits_dir}/regions_bw.npz "-m" ${modisco_h5} "-p" ${hits_dir}/peaks.bed "-o" ${hits_dir}/ -t ${cwm_threshold} "-W" ${report_window} | tee -a $logfile

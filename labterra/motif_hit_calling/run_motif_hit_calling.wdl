@@ -7,7 +7,7 @@ task run_motif_hit_calling {
 		String peaks
 		String counts_shap_h5
 		String profile_shap_h5
-		File chroms_txt
+		String chroms_txt
 		String? lambdas
 		String? heads
 		Float? cwm_threshold
@@ -39,7 +39,7 @@ task run_motif_hit_calling {
 	
 	}
 	runtime {
-		docker: 'vivekramalingam/gcp-motif_hits_v2.3.3'
+		docker: 'us-central1-docker.pkg.dev/hai-gcp-genomic/lab-terra/motif-hits:finemo-354f370'
 		memory: "16 GB"
 		cpu: 4
 		bootDiskSizeGb: 50
@@ -60,7 +60,7 @@ workflow motif_hit_calling {
 		String peaks
 		String counts_shap_h5
 		String profile_shap_h5
-		File chroms_txt
+		String chroms_txt="NONE"
 		String? lambdas="0.5,0.6,0.7,0.8,0.9"
 		String? heads="counts,profile"
 		Float? cwm_threshold=0.3
